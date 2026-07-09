@@ -1,0 +1,190 @@
+{
+  "labelling": "A document is relevant to a query when (a) every group in 'all' has at least one term occurring as a whole word, case-insensitively, in the title or abstract, and (b) at least two of those groups (or all of them, for two-group queries) also occur in the title. Requirement (b) keeps the relevant set small enough for Recall@5 and Recall@10 to mean something. The rule is purely lexical, so it is independent of the embedding model under test.",
+  "queries": [
+    {
+      "id": "fatigue-bolt-holes",
+      "text": "What causes fatigue cracks around bolt holes?",
+      "all": [
+        ["fatigue"],
+        ["crack", "cracks", "cracking", "crack growth", "crack initiation"],
+        ["bolt", "bolts", "bolted", "fastener", "fasteners", "rivet", "rivets", "riveted", "hole", "holes", "lap joint", "lap joints"]
+      ]
+    },
+    {
+      "id": "surface-finish-fatigue",
+      "text": "How does surface finish affect fatigue life?",
+      "all": [
+        ["fatigue"],
+        ["surface finish", "surface roughness", "roughness", "grinding", "machined", "machining", "polished", "polishing"],
+        ["life", "lives", "endurance"]
+      ]
+    },
+    {
+      "id": "stress-concentration-aluminum",
+      "text": "What factors increase stress concentration in aluminum brackets?",
+      "all": [
+        ["stress concentration", "stress concentrations", "notch", "notches", "notched"],
+        ["aluminum", "aluminium"]
+      ]
+    },
+    {
+      "id": "thermal-cycling-components",
+      "text": "How does thermal cycling affect mechanical components?",
+      "all": [
+        ["thermal cycling", "thermal cycles", "thermal fatigue", "thermomechanical fatigue", "thermal shock"],
+        ["damage", "degradation", "crack", "cracks", "cracking", "failure", "life"]
+      ]
+    },
+    {
+      "id": "material-properties-fatigue",
+      "text": "How do material properties influence fatigue failure?",
+      "all": [
+        ["fatigue"],
+        ["microstructure", "microstructural", "grain size", "material properties", "alloy composition"],
+        ["failure", "fracture", "crack initiation", "life"]
+      ]
+    },
+    {
+      "id": "weld-residual-stress",
+      "text": "How do residual stresses from welding affect crack growth?",
+      "all": [
+        ["residual stress", "residual stresses"],
+        ["weld", "welds", "welded", "welding", "friction stir"]
+      ]
+    },
+    {
+      "id": "composite-delamination-impact",
+      "text": "What causes delamination in composite laminates after impact?",
+      "all": [
+        ["delamination", "delaminations", "delaminated"],
+        ["impact", "impacts", "impacted"],
+        ["composite", "composites", "laminate", "laminates"]
+      ]
+    },
+    {
+      "id": "creep-turbine-blades",
+      "text": "How does creep limit the life of turbine blades at high temperature?",
+      "all": [
+        ["creep"],
+        ["blade", "blades", "turbine", "vane", "vanes"],
+        ["temperature", "thermal", "hot"]
+      ]
+    },
+    {
+      "id": "stress-corrosion-cracking",
+      "text": "What conditions lead to stress corrosion cracking in alloys?",
+      "all": [
+        ["stress corrosion", "stress-corrosion"],
+        ["alloy", "alloys", "steel", "aluminum", "titanium"]
+      ]
+    },
+    {
+      "id": "hydrogen-embrittlement",
+      "text": "How does hydrogen embrittlement reduce the strength of steel?",
+      "all": [
+        ["hydrogen"],
+        ["embrittlement", "embrittled", "embrittling"],
+        ["steel", "steels", "iron", "stainless"]
+      ]
+    },
+    {
+      "id": "shot-peening-residual",
+      "text": "Does shot peening improve fatigue resistance?",
+      "all": [
+        ["shot peening", "shot-peened", "shot peened", "peening"],
+        ["fatigue", "residual stress", "residual stresses"]
+      ]
+    },
+    {
+      "id": "fretting-fatigue-contact",
+      "text": "What is fretting fatigue at contact surfaces?",
+      "all": [
+        ["fretting"],
+        ["fatigue", "wear", "contact"]
+      ]
+    },
+    {
+      "id": "crack-growth-prediction",
+      "text": "How is fatigue crack growth rate predicted?",
+      "all": [
+        ["crack growth", "crack propagation"],
+        ["predict", "prediction", "predicted", "model", "models", "modeling", "modelling"],
+        ["rate", "rates", "da/dn"]
+      ]
+    },
+    {
+      "id": "fracture-toughness-measurement",
+      "text": "How is fracture toughness measured in metallic specimens?",
+      "all": [
+        ["fracture toughness"],
+        ["measure", "measured", "measurement", "test", "tests", "testing", "specimen", "specimens"]
+      ]
+    },
+    {
+      "id": "buckling-thin-shells",
+      "text": "What drives buckling of thin walled shells and panels?",
+      "all": [
+        ["buckling", "buckled"],
+        ["shell", "shells", "panel", "panels", "cylinder", "cylinders", "thin-walled", "thin walled"]
+      ]
+    },
+    {
+      "id": "bearing-failure",
+      "text": "Why do rolling element bearings fail in service?",
+      "all": [
+        ["bearing", "bearings"],
+        ["failure", "failures", "fail", "spall", "spalling", "fatigue", "wear"]
+      ]
+    },
+    {
+      "id": "gear-tooth-bending",
+      "text": "What causes bending failure of gear teeth?",
+      "all": [
+        ["gear", "gears"],
+        ["tooth", "teeth"],
+        ["bending", "stress", "stresses", "load", "loads"]
+      ]
+    },
+    {
+      "id": "nondestructive-inspection",
+      "text": "Which nondestructive methods detect cracks before failure?",
+      "all": [
+        ["nondestructive", "non-destructive", "ndt", "nde"],
+        ["ultrasonic", "eddy current", "radiograph", "radiography", "thermography", "inspection"]
+      ]
+    },
+    {
+      "id": "pressure-vessel-burst",
+      "text": "How is burst pressure of composite pressure vessels determined?",
+      "all": [
+        ["pressure vessel", "pressure vessels", "tank", "tanks"],
+        ["burst", "rupture", "failure pressure", "proof test"]
+      ]
+    },
+    {
+      "id": "additive-manufacturing-defects",
+      "text": "How do defects from additive manufacturing affect mechanical properties?",
+      "all": [
+        ["additive manufacturing", "additively manufactured", "selective laser", "electron beam melting", "3d printed", "3-d printed"],
+        ["defect", "defects", "porosity", "void", "voids", "mechanical properties", "fatigue"]
+      ]
+    },
+    {
+      "id": "adhesive-bond-strength",
+      "text": "What controls the strength of adhesively bonded joints?",
+      "all": [
+        ["adhesive", "adhesively", "bonded joint", "bonded joints"],
+        ["strength", "durability", "disbond", "debond", "failure"]
+      ]
+    },
+    {
+      "id": "vibration-acoustic-fatigue",
+      "text": "How does acoustic and vibration loading cause structural fatigue?",
+      "all": [
+        ["acoustic", "vibration", "vibrations", "sonic"],
+        ["fatigue"],
+        ["structure", "structures", "structural", "panel", "panels"]
+      ]
+    }
+  ]
+}
