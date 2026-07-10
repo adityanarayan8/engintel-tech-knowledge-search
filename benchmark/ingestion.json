@@ -1,0 +1,15 @@
+{
+  "documents": 22559,
+  "seconds": 1171.226,
+  "perSecond": 19.26,
+  "embedAndInsertSeconds": 1166.554,
+  "embedAndInsertPerSecond": 19.34,
+  "indexBuildSeconds": 4.672,
+  "batchSize": 256,
+  "storage": {
+    "total": "107 MB",
+    "table": "25 MB",
+    "index": "44 MB"
+  },
+  "measuredAt": "2026-08-12T16:19:08.074Z"
+}
