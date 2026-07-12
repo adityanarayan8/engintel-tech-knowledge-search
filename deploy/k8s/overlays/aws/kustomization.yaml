@@ -1,0 +1,43 @@
+# EKS. Postgres is dropped in favour of RDS, and the web Service sits behind an
+# ALB created by the AWS Load Balancer Controller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: edks
+
+resources:
+  - ../../base
+  - namespace.yaml
+  - ingress.yaml
+
+# RDS replaces the in-cluster database, so its objects are removed entirely.
+patches:
+  - path: drop-postgres.yaml
+    target:
+      kind: StatefulSet
+      name: postgres
+  - path: drop-postgres-svc.yaml
+    target:
+      kind: Service
+      name: postgres
+  # The RDS DSN is created by bootstrap.sh from Secrets Manager, never committed.
+  - path: drop-secret.yaml
+    target:
+      kind: Secret
+      name: edks-db
+  # cluster.yaml taints the inference node group; api must tolerate it.
+  - path: api-nodes.yaml
+    target:
+      kind: Deployment
+      name: api
+
+images:
+  - name: edks-api
+    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/edks-api
+    newTag: latest
+  - name: edks-web
+    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/edks-web
+    newTag: latest
+  - name: edks-tools
+    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/edks-tools
+    newTag: latest

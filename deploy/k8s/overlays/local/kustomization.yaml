@@ -1,0 +1,29 @@
+# kind cluster: images are side-loaded rather than pulled, and one replica of
+# each is enough to exercise the manifests.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: edks
+
+resources:
+  - ../../base
+  - namespace.yaml
+
+patches:
+  - path: replicas.yaml
+    target:
+      kind: Deployment
+  - path: pullpolicy.yaml
+    target:
+      kind: Deployment
+  - path: job-pullpolicy.yaml
+    target:
+      kind: Job
+  # minReplicas would otherwise scale the deployments straight back up to 2.
+  - path: hpa-min.yaml
+    target:
+      kind: HorizontalPodAutoscaler
+  - path: nodeport.yaml
+    target:
+      kind: Service
+      name: web
