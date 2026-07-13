@@ -1,0 +1,49 @@
+# eksctl create cluster -f cluster.yaml
+#
+# Two managed node groups. The api pods are the CPU-hungry ones (model
+# inference), so they get compute-optimised nodes and a taint that keeps
+# everything else off them.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: edks
+  region: us-east-1
+  version: "1.31"
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+    - metadata:
+        name: aws-load-balancer-controller
+        namespace: kube-system
+      wellKnownPolicies:
+        awsLoadBalancerController: true
+
+managedNodeGroups:
+  - name: general
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 4
+    volumeSize: 30
+
+  - name: inference
+    instanceType: c6i.large
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 8
+    volumeSize: 30
+    labels:
+      workload: inference
+    taints:
+      - key: workload
+        value: inference
+        effect: NoSchedule
+
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: aws-ebs-csi-driver
+  - name: metrics-server
