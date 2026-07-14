@@ -1,0 +1,184 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Cache the sentence-transformer model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('api/requirements.txt') }}-minilm
+
+      - run: pip install -r api/requirements.txt
+      - run: python -m pytest tests -q
+        working-directory: api
+
+  web:
+    name: Lint, types, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+        working-directory: web
+      - run: npm run lint
+        working-directory: web
+      - run: npm run typecheck
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+
+  integration:
+    name: Integration tests against PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: edks
+          POSTGRES_PASSWORD: edks
+          POSTGRES_DB: edks
+        ports: ['5440:5432']
+        options: >-
+          --health-cmd "pg_isready -U edks -d edks"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://edks:edks@localhost:5440/edks
+      EMBEDDING_API_URL: http://127.0.0.1:8100
+      SEED_LIMIT: '2000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Cache the sentence-transformer model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('api/requirements.txt') }}-minilm
+
+      - run: npm ci
+        working-directory: web
+      - run: pip install -r api/requirements.txt
+
+      - name: Cache the corpus
+        uses: actions/cache@v4
+        with:
+          path: data/corpus.json.gz
+          key: corpus-${{ hashFiles('scripts/fetchcorpus.py') }}-ci
+
+      - name: Build the corpus if it was not cached
+        run: |
+          if [ ! -f data/corpus.json.gz ]; then
+            python scripts/fetchcorpus.py --pages 3 --target 5000
+          fi
+
+      - name: Start the embedding service
+        run: |
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8100 --app-dir api \
+            > /tmp/api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8100/health/ready > /dev/null; then
+              echo "embedding service ready"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "embedding service failed to start"; cat /tmp/api.log; exit 1
+
+      - name: Migrate and seed
+        working-directory: web
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
+      - run: npm run test:integration
+        working-directory: web
+
+      - name: Embedding service log
+        if: failure()
+        run: cat /tmp/api.log
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build api image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Build web runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./web/Dockerfile
+          target: runtime
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - name: Build tools image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./web/Dockerfile
+          target: tools
+          push: false
+          cache-from: type=gha,scope=tools
+          cache-to: type=gha,scope=tools,mode=max
+
+  manifests:
+    name: Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render every overlay
+        run: |
+          for overlay in deploy/k8s/overlays/*/; do
+            echo "rendering $overlay"
+            kubectl kustomize "$overlay" > /dev/null
+          done
