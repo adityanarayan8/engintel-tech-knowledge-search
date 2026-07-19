@@ -1,8 +1,11 @@
 const base = process.env.EMBEDDING_API_URL || 'http://localhost:8100'
 
+const requestTimeout = Number(process.env.EMBEDDING_TIMEOUT_MS || 30000)
+const healthTimeout = Number(process.env.EMBEDDING_HEALTH_TIMEOUT_MS || 10000)
+
 export class EmbeddingError extends Error {}
 
-export async function embed(text: string, timeoutMs = 10000): Promise<number[]> {
+export async function embed(text: string, timeoutMs = requestTimeout): Promise<number[]> {
   const abort = AbortSignal.timeout(timeoutMs)
   let res: Response
   try {
@@ -23,7 +26,7 @@ export async function embed(text: string, timeoutMs = 10000): Promise<number[]> 
 
 export async function embedHealth() {
   try {
-    const res = await fetch(`${base}/health`, { signal: AbortSignal.timeout(3000) })
+    const res = await fetch(`${base}/health`, { signal: AbortSignal.timeout(healthTimeout) })
     if (!res.ok) return { ok: false as const, detail: `status ${res.status}` }
     return { ok: true as const, ...(await res.json()) }
   } catch (err) {
