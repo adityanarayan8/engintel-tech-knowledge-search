@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: engintel-web
+    runtime: docker
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: EMBEDDING_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: EMBEDDING_TIMEOUT_MS
+        value: "180000"
+      - key: EMBEDDING_HEALTH_TIMEOUT_MS
+        value: "15000"
