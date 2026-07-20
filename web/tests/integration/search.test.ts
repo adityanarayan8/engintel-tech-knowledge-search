@@ -69,7 +69,9 @@ describe('search', () => {
   it('orders results by descending score', async () => {
     const hits = await search(vector, { ...base, query: 'fatigue' })
     const scores = hits.map((h) => h.score)
-    expect(scores).toEqual([...scores].sort((a, b) => b - a))
+    for (let i = 1; i < scores.length; i++) {
+      expect(scores[i]).toBeLessThanOrEqual(scores[i - 1])
+    }
   })
 
   it('honours top_k', async () => {
@@ -160,6 +162,8 @@ describe('document retrieval', () => {
     expect(neighbours.length).toBe(5)
     expect(neighbours.map((n) => n.id)).not.toContain(hit.id)
     const scores = neighbours.map((n) => n.score)
-    expect(scores).toEqual([...scores].sort((a, b) => b - a))
+    for (let i = 1; i < scores.length; i++) {
+      expect(scores[i]).toBeLessThanOrEqual(scores[i - 1])
+    }
   })
 })
