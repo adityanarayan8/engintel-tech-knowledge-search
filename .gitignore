@@ -11,5 +11,4 @@ web/tsconfig.tsbuildinfo
 web/next-env.d.ts
 data/ntrs-raw.json
 data/corpus.json.gz
-web/src/generated/
 .env.deploy
