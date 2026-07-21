@@ -12,9 +12,7 @@ initiation in riveted lap joints*. Semantic search is designed to capture that r
 
 ## Live Interface
 
-**[engintel-web.onrender.com](https://engintel-web.onrender.com)**
-
-Three pages are served by the deployed application:
+Three pages are served by the application:
 
 | Page | What it shows |
 | ---- | ------------- |
@@ -25,10 +23,9 @@ Three pages are served by the deployed application:
 Queries worth trying: `what causes fatigue cracks around bolt holes`,
 `how does surface finish affect fatigue life`, `thermal protection system tile bonding`.
 
-The frontend and the embedding service both run on free hosting that sleeps when idle, so the first
-request after a quiet period takes up to two minutes while the container starts. Requests after that
-return in well under a second. The embedding timeout is set to accommodate that cold start rather
-than fail the query.
+The embedding service runs on free hosting that sleeps when idle, so the first request after a quiet
+period takes up to two minutes while the container starts. Requests after that return in well under
+a second. The embedding timeout is set to accommodate that cold start rather than fail the query.
 
 ## Stack
 
