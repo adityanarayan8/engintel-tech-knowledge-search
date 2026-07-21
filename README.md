@@ -10,6 +10,26 @@ Keyword search often fails because the person searching and the person who wrote
 different terminology. For example, a search for `bolt hole cracking` should surface *Crack
 initiation in riveted lap joints*. Semantic search is designed to capture that relationship.
 
+## Live Interface
+
+**[engintel-web.onrender.com](https://engintel-web.onrender.com)**
+
+Three pages are served by the deployed application:
+
+| Page | What it shows |
+| ---- | ------------- |
+| `/` | The search interface. A plain-English query returns ranked reports, each with a relevance score, publication year, and derived tags. The sidebar filters by discipline, material, component, failure mode, and year, and the measured embedding and search times are reported with every query. |
+| `/documents/[id]` | A single report with its full abstract, every derived tag, its NTRS link, and the five nearest documents by cosine distance. |
+| `/metrics` | A dashboard reading the live index: document count, vector dimensions, index type, and the recorded latency and retrieval-quality benchmarks. |
+
+Queries worth trying: `what causes fatigue cracks around bolt holes`,
+`how does surface finish affect fatigue life`, `thermal protection system tile bonding`.
+
+The frontend and the embedding service both run on free hosting that sleeps when idle, so the first
+request after a quiet period takes up to two minutes while the container starts. Requests after that
+return in well under a second. The embedding timeout is set to accommodate that cold start rather
+than fail the query.
+
 ## Stack
 
 | Component                | Technology                       |
@@ -114,6 +134,13 @@ docker compose run --rm init
 ```
 
 The application runs on port 3100, the embedding service on 8100, and PostgreSQL on 5440.
+
+### Deploying
+
+`render.yaml` is a Render blueprint that builds the web container from `web/Dockerfile` and reads
+`DATABASE_URL`, `EMBEDDING_API_URL`, and `NEXT_PUBLIC_SITE_URL` from the environment rather than the
+repository. `deploy/` holds the Kubernetes manifests for the same stack, with a kind overlay for
+local clusters and an EKS overlay that swaps the in-cluster database for RDS.
 
 ## Testing
 

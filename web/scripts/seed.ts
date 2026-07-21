@@ -57,10 +57,10 @@ async function main() {
   if (!existsSync(file)) {
     console.error(
       `no corpus at ${file}\n\n` +
-      'The corpus is not committed. Build it first:\n' +
+      'The corpus is not tracked in git and is built by:\n' +
       '  python scripts/fetchcorpus.py\n\n' +
-      'That pulls ~22.5k records from the NASA NTRS API and takes about 40 minutes.\n' +
-      'For a smaller one to develop against:\n' +
+      'That fetches ~22.5k records from the NASA NTRS API and takes about 40 minutes.\n' +
+      'A smaller corpus for development:\n' +
       '  python scripts/fetchcorpus.py --pages 3 --target 5000',
     )
     process.exit(1)

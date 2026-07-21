@@ -1,7 +1,7 @@
 """Pulls public NASA NTRS citation metadata and writes data/corpus.json.gz.
 
-Run this only when you want to rebuild the corpus. The committed file is what
-the seed script reads, so normal setup never touches the network.
+The corpus is not tracked in git. The seed script reads the generated file, so
+this runs once before the first seed and whenever the corpus is rebuilt.
 """
 
 import argparse
