@@ -12,7 +12,9 @@ initiation in riveted lap joints*. Semantic search is designed to capture that r
 
 ## Live Interface
 
-Three pages are served by the application:
+**[engintel-search.vercel.app](https://engintel-search.vercel.app)**
+
+Three pages are served by the deployed application:
 
 | Page | What it shows |
 | ---- | ------------- |
@@ -23,9 +25,10 @@ Three pages are served by the application:
 Queries worth trying: `what causes fatigue cracks around bolt holes`,
 `how does surface finish affect fatigue life`, `thermal protection system tile bonding`.
 
-The embedding service runs on free hosting that sleeps when idle, so the first request after a quiet
-period takes up to two minutes while the container starts. Requests after that return in well under
-a second. The embedding timeout is set to accommodate that cold start rather than fail the query.
+The frontend runs on Vercel and the embedding service on free hosting that sleeps when idle, so the
+first query after a quiet period takes up to two minutes while that container starts. Queries after
+that return in well under a second, typically 300 to 800 ms end to end. The embedding timeout is set
+to accommodate the cold start rather than fail the query.
 
 ## Stack
 
